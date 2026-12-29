@@ -4,6 +4,7 @@
 // aka     extra words that find the train in Expert mode's search box
 // kind    hs (high speed), emu, eloco, diesel, steam or pioneer; used to pick believable wrong answers
 // tier    1 famous, 2 known to enthusiasts, 3 hard
+// name, fact, speed, country and region are in English; translations are in js/lang, under the same id
 // like    ids of trains it is easily confused with; Hard and Expert use these first
 // photos  [image address, Wikimedia Commons file name, author, licence, licence address]
 //         Every photo must be free to reuse, and the credit is shown when it is revealed.

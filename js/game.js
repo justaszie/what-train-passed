@@ -1,37 +1,28 @@
-/* ---------- Tuning: change the numbers here to change how the game feels ---------- */
+/* ---------- Tuning: change the numbers here to change how the game feels ----------
+   All wording lives in js/lang, one file per language. */
 
 const LEVELS = {
   // seconds   time to answer            clarity   how clear the photo is at the start and at the end
   // choices   0 means type the name     tiers     how often famous / known / hard trains come up
   // decoys    how many wrong answers are lookalikes
-  easy:   { name: "Day tripper", note: "Easy. Famous trains, four choices, 25 seconds.",
-            seconds: 25, choices: 4, decoys: 1, clarity: [0.16, 0.92], times: 1,   tiers: [1, 0.22, 0] },
-  medium: { name: "Commuter",    note: "Medium. Trickier wrong answers, 20 seconds. Scores ×1.5.",
-            seconds: 20, choices: 4, decoys: 2, clarity: [0.08, 0.8],  times: 1.5, tiers: [0.7, 1, 0.12] },
-  hard:   { name: "Spotter",     note: "Hard. Six lookalikes, 16 seconds. Scores ×2.",
-            seconds: 16, choices: 6, decoys: 5, clarity: [0.02, 0.68], times: 2,   tiers: [0.35, 0.9, 1] },
-  expert: { name: "Driver",      note: "Expert. No choices: type the name. Scores ×3.",
-            seconds: 32, choices: 0, decoys: 3, clarity: [0, 0.8],     times: 3,   tiers: [0.5, 1, 1] },
+  easy:   { seconds: 25, choices: 4, decoys: 1, clarity: [0.16, 0.92], times: 1,   tiers: [1, 0.22, 0] },
+  medium: { seconds: 20, choices: 4, decoys: 2, clarity: [0.08, 0.8],  times: 1.5, tiers: [0.7, 1, 0.12] },
+  hard:   { seconds: 16, choices: 6, decoys: 5, clarity: [0.02, 0.68], times: 2,   tiers: [0.35, 0.9, 1] },
+  expert: { seconds: 32, choices: 0, decoys: 3, clarity: [0, 0.8],     times: 3,   tiers: [0.5, 1, 1] },
 };
-const MODES = {
-  ten:   { name: "Ten trains", rounds: 10, start: "Start ten trains", about: "Ten trains, one score. Beat your best." },
-  last:  { name: "Last train", rounds: Infinity, start: "Start last train", about: "Three misses and you’re out. The clock gets shorter every time." },
-  daily: { name: "Daily eight", rounds: 8, start: "Start today’s eight", about: "The same eight trains for everyone, once a day, at Commuter level." },
-};
+const MODES = { ten: { rounds: 10 }, last: { rounds: Infinity }, daily: { rounds: 8 } };
 const WORTH = { most: 1000, least: 200 };        // points for the picture, before multipliers
 const FIRST_SIGHTING = 250, FULL_HOUSE = 2000, STREAK_STEP = 0.1, STREAK_CAP = 10;
 const LAST_TRAIN_SHRINK = 0.96, LAST_TRAIN_FLOOR = 0.4, LIVES = 3, HOLD_SECONDS = 6;
 const DAILY_ONE = Date.UTC(2026, 11, 29);        // the date of daily game number 1
-const RANKS = [
-  [0, "Platform loiterer"], [5000, "Flask and sandwiches"], [15000, "Notebook carrier"], [35000, "End-of-platform regular"],
-  [70000, "Lineside photographer"], [120000, "Shed basher"], [200000, "Haulage addict"], [350000, "Walking timetable"],
-];
+const RANKS = [0, 5000, 15000, 35000, 70000, 120000, 200000, 350000];   // points needed; the names are in js/lang
 
 /* ---------- Helpers ---------- */
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const fmt = n => Math.round(n).toLocaleString("en-GB");
+const fmt = n => Math.round(n).toLocaleString(lang.locale);
+const times = n => "×" + n.toLocaleString(lang.locale, { maximumFractionDigits: 2 });
 const byId = Object.fromEntries(TRAINS.map(t => [t.id, t]));
 const plain = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const canHover = matchMedia("(hover:hover)").matches;
@@ -52,13 +43,13 @@ function dailyNumber() {                          // counts the player's own cal
 /* ---------- Saved progress (this browser only) ---------- */
 
 const KEY = "what-just-passed";
-const save = Object.assign({ points: 0, seen: {}, best: {}, recent: [], lastPhoto: {}, daily: null, dailyRun: 0, level: "easy", mode: "ten", muted: false },
+const save = Object.assign({ points: 0, seen: {}, best: {}, recent: [], lastPhoto: {}, daily: null, dailyRun: 0, level: "easy", mode: "ten", muted: false, lang: null },
   (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
 if (!LEVELS[save.level]) save.level = "easy";
 if (!MODES[save.mode]) save.mode = "ten";
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private window: play on without saving */ } };
 const spotted = () => TRAINS.filter(t => save.seen[t.id]).length;
-const rankFor = points => RANKS.findLastIndex(([need]) => points >= need);
+const rankFor = points => RANKS.findLastIndex(need => points >= need);
 
 /* ---------- Photos ---------- */
 
@@ -81,7 +72,7 @@ async function loadPhoto(train, n) {
   for (const url of photoUrls(train, n)) { try { return await loadImage(url); } catch (e) { error = e; } }
   throw error;
 }
-const credit = p => `Photo by ${esc(p[2])}, ${p[4] ? `<a href="${esc(p[4])}" target="_blank" rel="noopener">${esc(p[3])}</a>` : esc(p[3])}, <a href="${esc(photoPage(p))}" target="_blank" rel="noopener">on Wikimedia Commons</a>`;
+const credit = p => `${lang.photoBy} ${esc(p[2])}, ${p[4] ? `<a href="${esc(p[4])}" target="_blank" rel="noopener">${esc(p[3])}</a>` : esc(p[3])}, <a href="${esc(photoPage(p))}" target="_blank" rel="noopener">${lang.onCommons}</a>`;
 
 /* ---------- Choosing trains and wrong answers ---------- */
 
@@ -128,6 +119,7 @@ function setView(name) {
   $("board").hidden = name !== "home" && name !== "play";
   $("end").hidden = name !== "end"; $("book").hidden = name !== "book";
   document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.body).getPropertyValue("--paint").trim();
+  $("book-count").textContent = spotted() ? `${spotted()}/${TRAINS.length}` : "";
   window.scrollTo(0, 0);
 }
 const setLevel = id => { document.body.dataset.level = id; stage.flapInk = null; };
@@ -141,34 +133,33 @@ function home() {
   renderHome(); startDemo();
 }
 function renderHome() {
-  const mode = MODES[save.mode], daily = save.mode === "daily", today = daily && save.daily?.n === dailyNumber() ? save.daily : null;
+  const mode = lang.modes[save.mode], daily = save.mode === "daily", today = daily && save.daily?.n === dailyNumber() ? save.daily : null;
   const focused = document.activeElement?.dataset?.pick;
-  $("book-count").textContent = spotted() ? `${spotted()}/${TRAINS.length}` : "";
   $("side").innerHTML = `
-    <div class="modes" role="radiogroup" aria-label="Game">${Object.entries(MODES).map(([id, m]) =>
-      `<button type="button" role="radio" data-pick="mode:${id}" aria-checked="${id === save.mode}">${m.name}</button>`).join("")}</div>
+    <div class="modes" role="radiogroup" aria-label="${lang.game}">${Object.keys(MODES).map(id =>
+      `<button type="button" role="radio" data-pick="mode:${id}" aria-checked="${id === save.mode}">${lang.modes[id].name}</button>`).join("")}</div>
     <p class="about">${mode.about}</p>
-    <div class="levels" role="radiogroup" aria-label="Level">${Object.entries(LEVELS).map(([id, l]) =>
-      `<button type="button" role="radio" data-pick="level:${id}" aria-checked="${id === (daily ? "medium" : save.level)}" ${daily ? "disabled" : ""}><strong>${l.name}</strong><small>${l.note}</small></button>`).join("")}</div>
-    <button type="button" class="go" id="start">${!today ? mode.start : today.log.length < MODES.daily.rounds ? "Carry on with today’s eight" : "See today’s result"}</button>`;
+    <div class="levels" role="radiogroup" aria-label="${lang.level}">${Object.entries(LEVELS).map(([id, l]) =>
+      `<button type="button" role="radio" data-pick="level:${id}" aria-checked="${id === (daily ? "medium" : save.level)}" ${daily ? "disabled" : ""}><strong>${lang.levels[id].name}</strong><small>${lang.levels[id].note(l.seconds, times(l.times))}</small></button>`).join("")}</div>
+    <button type="button" class="go" id="start">${!today ? mode.start : today.log.length < MODES.daily.rounds ? mode.resume : mode.done}</button>`;
   if (focused) document.querySelector(`[data-pick="${focused}"]`)?.focus();
 
-  const r = rankFor(save.points), next = RANKS[r + 1], from = RANKS[r][0];
+  const r = rankFor(save.points), next = RANKS[r + 1], from = RANKS[r];
   const best = save.best[bestKey()];
   $("foot").innerHTML = `
-    <div class="stat"><h2>${RANKS[r][1]}</h2><div class="gauge"><i style="width:${next ? 100 * (save.points - from) / (next[0] - from) : 100}%"></i></div>
-      <p>${next ? `${fmt(next[0] - save.points)} points to ${next[1]}` : `${fmt(save.points)} points. There is nothing left to prove.`}</p></div>
-    <div class="stat"><h2>${spotted()} of ${TRAINS.length} trains spotted</h2><div class="gauge"><i style="width:${100 * spotted() / TRAINS.length}%"></i></div>
-      <p>Every train you name goes in your logbook.</p></div>
-    <div class="stat"><h2>${daily ? (save.dailyRun > 1 && save.daily?.n >= dailyNumber() - 1 ? `${save.dailyRun} days in a row` : `Daily number ${dailyNumber()}`)
-      : best ? `Best score: ${fmt(best)}` : "No best score yet"}</h2>
-      <p>${daily ? "A new eight arrives at midnight." : `${mode.name}, ${LEVELS[save.level].name} level.`}</p></div>`;
+    <div class="stat"><h2>${lang.ranks[r]}</h2><div class="gauge"><i style="width:${next ? 100 * (save.points - from) / (next - from) : 100}%"></i></div>
+      <p>${next ? lang.toNextRank(fmt(next - save.points), lang.ranks[r + 1]) : lang.topRank(fmt(save.points))}</p></div>
+    <div class="stat"><h2>${lang.spotted(spotted(), TRAINS.length)}</h2><div class="gauge"><i style="width:${100 * spotted() / TRAINS.length}%"></i></div>
+      <p>${lang.spottedNote}</p></div>
+    <div class="stat"><h2>${daily ? (save.dailyRun > 1 && save.daily?.n >= dailyNumber() - 1 ? lang.daysRunning(save.dailyRun) : lang.dailyNumber(dailyNumber()))
+      : best ? lang.bestScore(fmt(best)) : lang.noBest}</h2>
+      <p>${daily ? lang.dailyNote : lang.bestFor(mode.name, lang.levels[save.level].name)}</p></div>`;
 }
 const bestKey = () => `${save.mode}:${save.level}`;
 
 async function startDemo() {
   const mine = demo = { at: 0, ready: false };
-  setLoading("Next train approaching"); track.set(0);
+  setLoading(lang.loading); track.set(0);
   const famous = shuffle(TRAINS.filter(t => t.tier === 1), Math.random), looks = shuffle(Object.keys(DISGUISES).filter(d => d !== "torch"), Math.random);
   for (let i = 0; demo === mine; i++) {
     const train = famous[i % famous.length];
@@ -180,7 +171,7 @@ async function startDemo() {
       await new Promise(r => { mine.done = r; });
     } catch {
       if (demo !== mine) return;
-      if (i > 3 && !mine.ready) return setLoading("The photos aren’t loading. Check your connection.");
+      if (i > 3 && !mine.ready) return setLoading(lang.notLoading);
     }
   }
 }
@@ -232,7 +223,7 @@ async function nextRound() {
   const shrinkage = game.mode === "last" ? Math.max(LAST_TRAIN_FLOOR, LAST_TRAIN_SHRINK ** game.log.length) : 1;
   Object.assign(game, { now: round, state: "loading", elapsed: 0, held: 0, holdLeft: 0, limit: game.level.seconds * shrinkage, beat: 0, clue: "", halved: false, shortlist: false });
   fillQueue(game);
-  setLoading("Next train approaching"); track.set(0); track.hurry(false);
+  setLoading(lang.loading); track.set(0); track.hurry(false);
   renderPlay();
 
   let img;
@@ -257,48 +248,47 @@ async function nextRound() {
 
 const worthNow = g => Math.round(mix(WORTH.most, WORTH.least, clamp01(g.elapsed / g.limit)) / 10) * 10;
 const streakTimes = g => 1 + Math.min(g.streak, STREAK_CAP) * STREAK_STEP;
-const times = n => "×" + String(Math.round(n * 100) / 100);
 
 function renderMeters() {
-  $("meters").innerHTML = `<span>Score <b>${fmt(G.score)}</b></span><span>Streak <b>${G.streak}</b> ${G.streak ? `<small>${times(streakTimes(G))}</small>` : ""}</span>`;
+  $("meters").innerHTML = `<span>${lang.score} <b>${fmt(G.score)}</b></span><span>${lang.streak} <b>${G.streak}</b> ${G.streak ? `<small>${times(streakTimes(G))}</small>` : ""}</span>`;
 }
 function renderFoot() {
   const on = G.state === "running", typed = !G.level.choices;
-  const tickets = [["half", typed ? (G.shortlist ? "Four choices shown" : "Show me four") : "Halve the choices"], ["clue", "Give me a clue"], ["hold", "Hold the clock"]];
+  const tickets = [["half", typed ? (G.shortlist ? lang.fourShown : lang.showFour) : lang.half], ["clue", lang.clueTicket], ["hold", lang.holdTicket]];
   const progress = G.rounds === Infinity
-    ? `<div class="lives"><span>${G.log.length ? `${G.log.filter(l => l.mark !== "wrong").length} caught` : "Three misses allowed"}</span>${Array.from({ length: LIVES }, (_, i) => `<i class="${i < G.lives ? "" : "out"}"></i>`).join("")}<span class="sr">${G.lives} misses left</span></div>`
-    : `<ol class="route" aria-label="Train ${Math.min(G.log.length + 1, G.rounds)} of ${G.rounds}">${Array.from({ length: G.rounds }, (_, i) =>
+    ? `<div class="lives"><span>${G.log.length ? lang.caught(G.log.filter(l => l.mark !== "wrong").length) : lang.threeMisses}</span>${Array.from({ length: LIVES }, (_, i) => `<i class="${i < G.lives ? "" : "out"}"></i>`).join("")}<span class="sr">${lang.missesLeft(G.lives)}</span></div>`
+    : `<ol class="route" aria-label="${lang.progress(Math.min(G.log.length + 1, G.rounds), G.rounds)}">${Array.from({ length: G.rounds }, (_, i) =>
         `<li class="${G.log[i] ? "done " + G.log[i].mark : i === G.log.length ? "now" : ""}"></li>`).join("")}</ol>`;
   $("foot").innerHTML = `<div class="tickets">${tickets.map(([id, label]) =>
     `<button type="button" data-ticket="${id}" ${G.tickets[id] && on ? "" : "disabled"} ${G.tickets[id] ? 'style="text-decoration:none"' : ""}>${label}</button>`).join("")}</div>${progress}`;
 }
 function renderPlay() {
   renderMeters(); renderFoot();
-  const look = DISGUISES[G.now.look], waiting = G.state !== "running", showChoices = G.level.choices || G.shortlist;
-  const touchTip = G.now.look === "torch" && !canHover ? "Drag over the picture to point the lamp." : look.tip;
+  const look = lang.disguises[G.now.look], waiting = G.state !== "running", showChoices = G.level.choices || G.shortlist;
+  const tip = (!canHover && look.touch) || look.tip;
   const options = showChoices
     ? `<div class="options ${G.now.options.length > 4 ? "six" : ""}" id="options">${G.now.options.map((t, i) =>
-        `<button type="button" data-answer="${t.id}" ${waiting ? "disabled" : ""}><kbd>${i + 1}</kbd><span>${esc(t.name)}</span></button>`).join("")}</div>`
-    : `<div class="typing"><input id="guess" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Name, class number or nickname"
-         role="combobox" aria-expanded="false" aria-controls="matches" aria-autocomplete="list" aria-label="Type the name of the train" ${waiting ? "disabled" : ""}><ul id="matches" role="listbox"></ul></div>`;
+        `<button type="button" data-answer="${t.id}" ${waiting ? "disabled" : ""}><kbd>${i + 1}</kbd><span>${esc(nameOf(t))}</span></button>`).join("")}</div>`
+    : `<div class="typing"><input id="guess" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="${lang.typeHere}"
+         role="combobox" aria-expanded="false" aria-controls="matches" aria-autocomplete="list" aria-label="${lang.typeLabel}" ${waiting ? "disabled" : ""}><ul id="matches" role="listbox"></ul></div>`;
   $("side").innerHTML = `
-    <p class="worth"><b id="worth">${fmt(worthNow(G))}</b><span id="worth-note">points if you’re right</span></p>
-    <p class="tip"><b>${look.name}.</b> ${touchTip}</p>
+    <p class="worth"><b id="worth">${fmt(worthNow(G))}</b><span id="worth-note">${lang.worth}</span></p>
+    <p class="tip"><b>${look.name}.</b> ${tip}</p>
     <p class="clue" id="clue" ${G.clue ? "" : "hidden"}>${G.clue}</p>
     ${options}`;
 }
 function renderStuck() {
-  $("side").innerHTML = `<div class="result" style="display:grid;gap:14px"><h2>The photos aren’t loading</h2>
-    <p>They come from Wikimedia Commons. Check your connection, or an ad blocker that may be stopping pictures from other sites.</p></div>
-    <button type="button" class="go" id="retry">Try again</button>`;
+  $("side").innerHTML = `<div class="result" style="display:grid;gap:14px"><h2>${lang.stuckTitle}</h2>
+    <p>${lang.stuckText}</p></div>
+    <button type="button" class="go" id="retry">${lang.retry}</button>`;
 }
 
 function useTicket(id) {
   if (!G || G.state !== "running" || !G.tickets[id]) return;
   G.tickets[id] = false; Sound.wake();
-  if (id === "hold") { G.holdLeft = HOLD_SECONDS; $("worth-note").textContent = "clock held"; }
+  if (id === "hold") { G.holdLeft = HOLD_SECONDS; $("worth-note").textContent = lang.held; }
   if (id === "clue") {
-    G.clue = `From ${esc(G.now.train.country)}, first ran in ${G.now.train.year}.`.replace("From UK", "From the UK").replace("From United", "From the United").replace("From Soviet", "From the Soviet").replace("From Netherlands", "From the Netherlands").replace("Canada and United", "Canada and the United");
+    G.clue = esc(lang.clue(placeOf(G.now.train.country), G.now.train.year));
     $("clue").innerHTML = G.clue; $("clue").hidden = false; say(G.clue);
   }
   if (id === "half") {
@@ -321,7 +311,7 @@ function answer(id) {
     const bonus = streakTimes(g);
     first = !save.seen[train.id] && !g.daily;     // daily scores must be comparable between players
     entry.points = Math.round(base * bonus * g.level.times / 10) * 10 + (first ? FIRST_SIGHTING : 0);
-    sum = [`${fmt(base)} for the picture`, bonus > 1 && `${times(bonus)} streak`, g.level.times > 1 && `${times(g.level.times)} level`, first && `+${FIRST_SIGHTING} first sighting`].filter(Boolean);
+    sum = [lang.sumPicture(fmt(base)), bonus > 1 && lang.sumStreak(times(bonus)), g.level.times > 1 && lang.sumLevel(times(g.level.times)), first && lang.sumFirst(FIRST_SIGHTING)].filter(Boolean);
     g.streak++; g.longest = Math.max(g.longest, g.streak);
     save.seen[train.id] = (save.seen[train.id] || 0) + 1;
     if (g.streak % 5 === 0) {                     // every fifth in a row wins back a used ticket
@@ -337,22 +327,22 @@ function answer(id) {
   store();
 
   const over = g.log.length >= g.rounds || (g.mode === "last" && g.lives <= 0);
-  const verdict = right ? (entry.mark === "right" ? "Right, and early" : "Right") : id ? `No, not the ${byId[id].name}` : "Too late, it’s gone";
+  const verdict = right ? (entry.mark === "right" ? lang.early : lang.right) : id ? lang.wrong(nameOf(byId[id])) : lang.late;
   renderMeters(); renderFoot(); track.hurry(false);
   $("side").innerHTML = `<div class="result" style="display:grid;gap:13px">
       <p class="verdict ${entry.mark}">${esc(verdict)}</p>
-      <h2>${esc(train.name)}</h2>
+      <h2>${esc(nameOf(train))}</h2>
       ${right ? `<p class="sum"><b>+${fmt(entry.points)}</b> <span>${sum.join(", ")}</span></p>` : ""}
-      ${g.refund ? "<p><strong>Five in a row.</strong> You get a used ticket back.</p>" : ""}
+      ${g.refund ? `<p>${lang.ticketBack}</p>` : ""}
       ${detail(train)}
       <p class="credit">${credit(train.photos[g.now.n])}</p>
     </div>
-    <button type="button" class="go" id="next">${over ? "See your result" : "Next train"}</button>`;
+    <button type="button" class="go" id="next">${over ? lang.seeResult : lang.next}</button>`;
   g.refund = false; g.over = over;
-  say(`${verdict}. It was the ${train.name}. ${right ? fmt(entry.points) + " points." : ""}`);
+  say(lang.announce(verdict, nameOf(train), right && fmt(entry.points)));
   setTimeout(() => $("next")?.focus({ preventScroll: true }), 350);  // long enough not to swallow the key that answered
 }
-const detail = t => `<dl class="facts"><dt>From</dt><dd>${esc(t.country)}</dd><dt>First ran</dt><dd>${t.year}</dd>${t.speed ? `<dt>Top speed</dt><dd>${esc(t.speed)}</dd>` : ""}</dl><p>${esc(t.fact)}</p>`;
+const detail = t => `<dl class="facts"><dt>${lang.from}</dt><dd>${esc(placeOf(t.country))}</dd><dt>${lang.firstRan}</dt><dd>${t.year}</dd>${t.speed ? `<dt>${lang.topSpeed}</dt><dd>${esc(speedOf(t))}</dd>` : ""}</dl><p>${esc(factOf(t))}</p>`;
 const say = text => { $("say").textContent = text; };
 
 /* ---------- The clock ---------- */
@@ -363,7 +353,7 @@ function frame(now) {
   const dt = Math.min(0.1, (now - before) / 1000); before = now;   // the cap pauses the game while the tab is hidden
   if (G?.state === "running") {
     const g = G;
-    if (g.holdLeft > 0) { g.holdLeft -= dt; g.held += dt; if (g.holdLeft <= 0) $("worth-note").textContent = "points if you’re right"; }
+    if (g.holdLeft > 0) { g.holdLeft -= dt; g.held += dt; if (g.holdLeft <= 0) $("worth-note").textContent = lang.worth; }
     else g.elapsed += dt;
     const t = g.elapsed / g.limit, seen = clamp01((g.elapsed + g.held) / g.limit), left = g.limit - g.elapsed;
     stage.draw(mix(g.level.clarity[0], g.level.clarity[1], Math.pow(seen, 1.15)), now);
@@ -391,52 +381,54 @@ function saveDaily(g) {
 }
 function finish() {
   const g = G; G = null;
-  const result = { mode: g.mode, levelId: g.levelId, log: g.log, longest: g.longest, n: g.daily, news: [] };
+  const result = { mode: g.mode, levelId: g.levelId, log: g.log, longest: g.longest, n: g.daily, news: [] };   // news: which line of text, and its number
   if (g.rounds !== Infinity && g.log.every(l => l.mark !== "wrong")) {
-    g.score += FULL_HOUSE; save.points += FULL_HOUSE; result.news.push(`Every train named: ${fmt(FULL_HOUSE)} bonus points.`);
+    g.score += FULL_HOUSE; save.points += FULL_HOUSE; result.news.push(["fullHouse", FULL_HOUSE]);
   }
   result.score = g.score;
   if (g.daily) save.daily = { ...save.daily, score: g.score };
   else {
     const key = `${g.mode}:${g.levelId}`, old = save.best[key] || 0;
-    if (g.score > old) { save.best[key] = g.score; if (old) result.news.push(`A new best, up from ${fmt(old)}.`); }
-    else result.news.push(`Your best is ${fmt(old)}.`);
+    if (g.score > old) { save.best[key] = g.score; if (old) result.news.push(["newBest", old]); }
+    else result.news.push(["yourBest", old]);
   }
-  if (rankFor(save.points) > g.rankBefore) result.news.push(`Promoted to ${RANKS[rankFor(save.points)][1]}.`);
+  if (rankFor(save.points) > g.rankBefore) result.news.push(["promoted", rankFor(save.points)]);
   store(); Sound.arrive(); showEnd(result);
 }
+let shown = null;                                 // the result on screen, kept so it can be redrawn in another language
 function showEnd(r) {
+  shown = r;
   demo?.done?.(); demo = null; G = null;
   setLevel(r.levelId); setView("end");
   const got = r.log.filter(l => l.mark !== "wrong").length, daily = r.mode === "daily";
   $("end").innerHTML = `<div class="band"><div class="wrap final">
-    <div><h2>${daily ? `Daily number ${r.n}` : `${MODES[r.mode].name}, ${LEVELS[r.levelId].name}`}</h2>
+    <div><h2>${daily ? lang.dailyNumber(r.n) : `${lang.modes[r.mode].name}, ${lang.levels[r.levelId].name}`}</h2>
       <p class="total">${fmt(r.score)}</p>
-      <p>You named ${got} of ${r.log.length}${r.longest > 2 ? `, with ${r.longest} in a row` : ""}.</p>
-      ${(r.news || []).map(n => `<p class="news">${n}</p>`).join("")}
-      ${daily && save.dailyRun > 1 ? `<p class="news">${save.dailyRun} days in a row.</p>` : ""}
-      <div class="actions">${daily ? "" : `<button type="button" class="go" id="again">Play again</button>`}
-        <button type="button" class="go ${daily ? "" : "second"}" id="share">Copy result</button>
-        <button type="button" class="go second" id="to-home">${daily ? "Play something else" : "Change game or level"}</button></div></div>
-    <ol class="log">${r.log.map(l => `<li><i class="${l.mark}"></i><button type="button" data-card="${l.id}" data-n="${l.n}">${esc(byId[l.id]?.name)}</button><b>${l.points ? "+" + fmt(l.points) : "0"}</b>
-      ${l.mark === "wrong" ? `<small>${l.guess ? `You said ${esc(byId[l.guess]?.name)}` : "Ran out of time"}</small>` : l.mark === "late" ? "<small>Named in the second half</small>" : ""}</li>`).join("")}</ol>
+      <p>${lang.named(got, r.log.length, r.longest > 2 && r.longest)}</p>
+      ${(r.news || []).map(([key, n]) => `<p class="news">${lang[key](key === "promoted" ? lang.ranks[n] : fmt(n))}</p>`).join("")}
+      ${daily && save.dailyRun > 1 ? `<p class="news">${lang.daysRunning(save.dailyRun)}</p>` : ""}
+      <div class="actions">${daily ? "" : `<button type="button" class="go" id="again">${lang.again}</button>`}
+        <button type="button" class="go ${daily ? "" : "second"}" id="share">${lang.copy}</button>
+        <button type="button" class="go second" id="to-home">${daily ? lang.playOther : lang.changeGame}</button></div></div>
+    <ol class="log">${r.log.map(l => `<li><i class="${l.mark}"></i><button type="button" data-card="${l.id}" data-n="${l.n}">${esc(nameOf(byId[l.id]))}</button><b>${l.points ? "+" + fmt(l.points) : "0"}</b>
+      ${l.mark === "wrong" ? `<small>${l.guess ? esc(lang.youSaid(nameOf(byId[l.guess]))) : lang.outOfTime}</small>` : l.mark === "late" ? `<small>${lang.secondHalf}</small>` : ""}</li>`).join("")}</ol>
   </div></div><div class="wrap foot"></div>`;
   $("share").onclick = () => share(r);
   $("again")?.addEventListener("click", start);
   $("to-home").onclick = home;
-  say(`Finished with ${fmt(r.score)} points. You named ${got} of ${r.log.length}.`);
+  say(`${lang.points(fmt(r.score))}. ${lang.named(got, r.log.length)}`);
 }
 async function share(r) {
   const marks = r.log.map(l => ({ right: "🟩", late: "🟨", wrong: "🟥" })[l.mark]).join("");
-  const title = r.mode === "daily" ? `Daily ${r.n}` : `${MODES[r.mode].name}, ${LEVELS[r.levelId].name}`;
-  const text = `What just passed? ${title}\n${marks}\n${fmt(r.score)} points${location.protocol.startsWith("http") ? "\n" + location.origin + location.pathname : ""}`;
+  const title = r.mode === "daily" ? lang.dailyNumber(r.n) : `${lang.modes[r.mode].name}, ${lang.levels[r.levelId].name}`;
+  const text = `${lang.title} ${title}\n${marks}\n${lang.points(fmt(r.score))}${location.protocol.startsWith("http") ? "\n" + location.origin + location.pathname : ""}`;
   const button = $("share");
-  try { await navigator.clipboard.writeText(text); button.textContent = "Copied"; }
+  try { await navigator.clipboard.writeText(text); button.textContent = lang.copied; }
   catch {
     const area = Object.assign(document.createElement("textarea"), { value: text }); document.body.append(area); area.select();
-    button.textContent = document.execCommand("copy") ? "Copied" : "Copying is blocked here"; area.remove();
+    button.textContent = document.execCommand("copy") ? lang.copied : lang.copyBlocked; area.remove();
   }
-  setTimeout(() => { if (button.isConnected) button.textContent = "Copy result"; }, 1800);
+  setTimeout(() => { if (button.isConnected) button.textContent = lang.copy; }, 1800);
 }
 
 /* ---------- Logbook ---------- */
@@ -445,41 +437,42 @@ function showBook() {
   demo?.done?.(); demo = null; G = null;
   setView("book");
   const regions = [...new Set(TRAINS.map(t => t.region))].sort((a, b) => TRAINS.filter(t => t.region === b).length - TRAINS.filter(t => t.region === a).length);
-  $("book").innerHTML = `<div class="wrap sheet"><h2>Logbook</h2>
-    <p>${spotted() ? `${spotted()} of ${TRAINS.length} spotted. Pick an underlined train to see it again.` : "Nothing spotted yet. Name a train in any game and it gets underlined here."}</p>
-    <div class="lists">${regions.map(r => { const list = TRAINS.filter(t => t.region === r).sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
-      return `<section><h3>${r}<span>${list.filter(t => save.seen[t.id]).length}/${list.length}</span></h3><ul>${list.map(t =>
-        `<li>${save.seen[t.id] ? `<button type="button" data-card="${t.id}">${esc(t.name)}</button>` : `<span>${esc(t.name)}</span>`}</li>`).join("")}</ul></section>`; }).join("")}</div>
-    <p class="erase"><button type="button" class="quiet" id="erase">Erase my progress</button></p></div>`;
+  $("book").innerHTML = `<div class="wrap sheet"><h2>${lang.logbook}</h2>
+    <p>${spotted() ? lang.bookStatus(spotted(), TRAINS.length) : lang.bookEmpty}</p>
+    <div class="lists">${regions.map(r => { const list = TRAINS.filter(t => t.region === r).sort((a, b) => nameOf(a).localeCompare(nameOf(b), lang.locale, { numeric: true }));
+      return `<section><h3>${placeOf(r)}<span>${list.filter(t => save.seen[t.id]).length}/${list.length}</span></h3><ul>${list.map(t =>
+        `<li>${save.seen[t.id] ? `<button type="button" data-card="${t.id}">${esc(nameOf(t))}</button>` : `<span>${esc(nameOf(t))}</span>`}</li>`).join("")}</ul></section>`; }).join("")}</div>
+    <p class="erase"><button type="button" class="quiet" id="erase">${lang.erase}</button></p></div>`;
   let sure = false;
   $("erase").onclick = e => {
-    if (!sure) { sure = true; e.target.textContent = "Press again to erase everything"; return; }
+    if (!sure) { sure = true; e.target.textContent = lang.eraseSure; return; }
     Object.assign(save, { points: 0, seen: {}, best: {}, recent: [], lastPhoto: {}, daily: null, dailyRun: 0 }); store(); showBook();
   };
 }
 function showCard(id, n) {
   const t = byId[id], k = n ?? save.lastPhoto[id] ?? 0, p = t.photos[k] ?? t.photos[0], count = save.seen[id];
-  $("card").innerHTML = `<img src="${esc(photoUrls(t, t.photos[k] ? k : 0)[0])}" alt="${esc(t.name)}"><div class="result"><h2>${esc(t.name)}</h2>${detail(t)}
-    ${count ? `<p>You have spotted it ${count === 1 ? "once" : count === 2 ? "twice" : count + " times"}.</p>` : ""}<p class="credit">${credit(p)}</p>
-    <button type="button" class="go" id="close-card">Close</button></div>`;
+  $("card").innerHTML = `<img src="${esc(photoUrls(t, t.photos[k] ? k : 0)[0])}" alt="${esc(nameOf(t))}"><div class="result"><h2>${esc(nameOf(t))}</h2>${detail(t)}
+    ${count ? `<p>${lang.timesSpotted(count)}</p>` : ""}<p class="credit">${credit(p)}</p>
+    <button type="button" class="go" id="close-card">${lang.close}</button></div>`;
   $("card").showModal();
 }
 
 /* ---------- Typing the answer (Driver level) ---------- */
 
 let matches = [], chosen = 0;
-const searchText = Object.fromEntries(TRAINS.map(t => [t.id, plain(`${t.name} ${t.aka}`)]));
+// Names from every language count, so "canard" and "duck" both find the Talgo 350.
+const searchText = Object.fromEntries(TRAINS.map(t => [t.id, plain([t.name, t.aka, ...Object.values(LANGUAGES).flatMap(l => [l.trains?.[t.id]?.name, l.trains?.[t.id]?.aka])].filter(Boolean).join(" "))]));
 function search(text) {
   const words = plain(text).split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   return TRAINS.map(t => {
     const hay = searchText[t.id];
     if (!words.every(w => hay.includes(w))) return null;
-    return { t, s: words.reduce((s, w) => s + (new RegExp("(^|[^a-z0-9])" + w.replace(/[^a-z0-9]/g, "\\$&")).test(hay) ? 2 : 0), 0) + (plain(t.name).startsWith(words[0]) ? 1 : 0) };
-  }).filter(Boolean).sort((a, b) => b.s - a.s || a.t.name.localeCompare(b.t.name)).slice(0, 6).map(m => m.t);
+    return { t, s: words.reduce((s, w) => s + (new RegExp("(^|[^a-z0-9])" + w.replace(/[^a-z0-9]/g, "\\$&")).test(hay) ? 2 : 0), 0) + (plain(nameOf(t)).startsWith(words[0]) ? 1 : 0) };
+  }).filter(Boolean).sort((a, b) => b.s - a.s || nameOf(a.t).localeCompare(nameOf(b.t), lang.locale, { numeric: true })).slice(0, 6).map(m => m.t);
 }
 function renderMatches() {
-  $("matches").innerHTML = matches.map((t, i) => `<li role="option" id="m${i}" data-answer="${t.id}" aria-selected="${i === chosen}">${esc(t.name)}</li>`).join("");
+  $("matches").innerHTML = matches.map((t, i) => `<li role="option" id="m${i}" data-answer="${t.id}" aria-selected="${i === chosen}">${esc(nameOf(t))}</li>`).join("");
   $("guess").setAttribute("aria-expanded", String(!!matches.length));
   $("guess").setAttribute("aria-activedescendant", matches.length ? "m" + chosen : "");
 }
@@ -505,7 +498,7 @@ $("card").addEventListener("click", e => { if (e.target === $("card")) $("card")
 $("home-link").onclick = $("leave").onclick = home;
 $("book-link").onclick = () => view === "book" ? home() : showBook();
 $("mute").onclick = () => { save.muted = Sound.muted = !save.muted; store(); showMute(); Sound.wake(); Sound.right(); };
-const showMute = () => { $("mute").textContent = save.muted ? "Sound off" : "Sound on"; $("mute").setAttribute("aria-pressed", String(save.muted)); };
+const showMute = () => { $("mute").textContent = save.muted ? lang.soundOff : lang.soundOn; $("mute").setAttribute("aria-pressed", String(save.muted)); };
 
 document.addEventListener("input", e => { if (e.target.id === "guess") { matches = search(e.target.value); chosen = 0; renderMatches(); } });
 document.addEventListener("keydown", e => {
@@ -524,6 +517,17 @@ document.addEventListener("keydown", e => {
   }
 });
 
-Sound.muted = save.muted; showMute();
+function setLanguage(id) {
+  Lang.use(id); showMute();
+  if (!$("loading").classList.contains("off")) setLoading(lang.loading);
+  if (view === "home") renderHome();
+  else if (view === "book") showBook();
+  else if (view === "end") showEnd(shown);
+}
+$("language").innerHTML = Object.entries(LANGUAGES).map(([id, l]) => `<option value="${id}" lang="${id}">${l.name}</option>`).join("");
+$("language").onchange = e => { save.lang = e.target.value; store(); setLanguage(save.lang); };
+
+Sound.muted = save.muted;
+Lang.use(Lang.guess(save.lang)); $("language").value = lang.id; showMute();
 home();
 requestAnimationFrame(t => { before = t; frame(t); });

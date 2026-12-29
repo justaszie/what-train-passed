@@ -1,4 +1,4 @@
-// Ways of hiding a photo. Each one draws it at a clarity from 0 (hopeless) to 1 (fully clear).
+// Ways of hiding a photo. Their names and tips are in js/lang. Each one draws it at a clarity from 0 (hopeless) to 1 (fully clear).
 //
 // Everything is plain 2D canvas plus one CSS blur. The photos come from another site, so the
 // canvas counts as "tainted": it can be drawn to but not read back, and nothing here reads it.
@@ -36,7 +36,6 @@ function preparePhoto(img) {
 
 const DISGUISES = {
   fog: {
-    name: "Fog", tip: "It lifts as the train gets closer.",
     draw(s, c) {
       s.x.drawImage(s.photo.full, 0, 0, s.w, s.h);
       const px = s.canvas.clientWidth * 0.085 * Math.pow(1 - c, 1.6);
@@ -46,7 +45,6 @@ const DISGUISES = {
   },
 
   pixels: {
-    name: "Bad signal", tip: "The picture sharpens in steps.",
     draw(s, c) {
       const steps = [9, 12, 15, 19, 24, 31, 40, 52, 70, 100, 160];
       if (c >= 0.995) return s.x.drawImage(s.photo.full, 0, 0, s.w, s.h);
@@ -60,7 +58,6 @@ const DISGUISES = {
   },
 
   speed: {
-    name: "Full speed", tip: "It is slowing down.",
     draw(s, c) {
       const levels = s.photo.smears, last = levels.length - 1;
       const at = mix(last, 0, Math.pow(c, 1.35)), far = Math.min(last, Math.ceil(at)), near = Math.floor(at);
@@ -73,7 +70,6 @@ const DISGUISES = {
   },
 
   torch: {
-    name: "Night", tip: "Move over the picture to point the lamp.",
     draw(s, c, time) {
       s.x.drawImage(s.photo.full, 0, 0, s.w, s.h);
       if (c >= 0.995) return;
@@ -96,7 +92,6 @@ const DISGUISES = {
   },
 
   flaps: {
-    name: "Departure board", tip: "The flaps drop one at a time.",
     draw(s, c) {
       const cols = 9, rows = 6, w = s.w / cols, h = s.h / rows, css = getComputedStyle(document.body);
       s.x.drawImage(s.photo.full, 0, 0, s.w, s.h);
@@ -119,7 +114,6 @@ const DISGUISES = {
   },
 
   close: {
-    name: "Nose to the glass", tip: "Step back slowly.",
     draw(s, c) {
       const zoom = Math.pow(8, Math.pow(1 - c, 1.1)), w = PHOTO_W / zoom, h = PHOTO_H / zoom;
       const x = Math.min(PHOTO_W - w, Math.max(0, s.focus.x * PHOTO_W - w / 2));

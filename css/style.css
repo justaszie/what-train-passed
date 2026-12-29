@@ -17,7 +17,7 @@ body{margin:0;min-height:100dvh;background:var(--paint);color:var(--ink);font:40
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .wrap{width:min(100%,1240px);margin-inline:auto;padding-inline:20px}
-button,input{font:inherit;color:inherit}
+button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;text-align:start;touch-action:manipulation}
 button:disabled{cursor:default}
 :focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:6px}
@@ -26,19 +26,22 @@ ol,ul{list-style:none}
 a{color:inherit;text-underline-offset:.15em}
 .num{font-variant-numeric:tabular-nums}
 
-/* Header */
+/* Header: invisible until js/lang/index.js has put it in the right language */
+html:not([data-ready]) .top{visibility:hidden}
 .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:center;padding-block:22px 20px}
 h1{margin:0;font:italic 850 clamp(31px,5vw,52px)/1 Archivo,Arial,sans-serif;font-stretch:118%;letter-spacing:-.025em}
-h1 button{font:inherit;font-stretch:inherit;letter-spacing:inherit;white-space:nowrap}
+h1 button{font:inherit;font-stretch:inherit;letter-spacing:inherit;text-wrap:balance}
 .intro{grid-column:1/-1;max-width:62ch;font-size:17px}
 nav{display:flex;gap:8px;grid-row:1;grid-column:2}
 .quiet{min-height:44px;padding:0 14px;border-radius:10px;font-weight:600;box-shadow:inset 0 0 0 2px color-mix(in srgb,currentColor 30%,transparent)}
+select.quiet{appearance:none;cursor:pointer;border:0;padding-inline-end:34px;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 17px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) right 11px center/6px 6px no-repeat}
+select option{color:#111;background:#fff}
 .meters{display:none}
 #leave{display:none}
 
 body[data-view=play] .top{grid-template-columns:auto minmax(0,1fr) auto;padding-block:12px}
-body[data-view=play] h1{font-size:21px}
-body[data-view=play] .intro,body[data-view=play] #book-link{display:none}
+body[data-view=play] h1{font-size:21px;white-space:nowrap}
+body[data-view=play] .intro,body[data-view=play] #book-link,body[data-view=play] #language{display:none}
 body[data-view=play] .meters{display:flex;gap:26px;justify-content:end;grid-row:1;grid-column:2;align-items:baseline}
 body[data-view=play] nav{grid-column:3}
 body[data-view=play] #leave{display:block}
@@ -52,7 +55,7 @@ body:not([data-view=home]):not([data-view=play]) h1{font-size:28px}
 .band{background:var(--band);color:var(--onband);position:relative;padding-block:20px 24px;transition:background-color .45s,color .45s}
 .band::after{content:"";position:absolute;inset:100% 0 auto;height:14px;background:linear-gradient(var(--paint) 4px,var(--pin1) 4px 8px,var(--paint) 8px 10px,var(--pin2) 10px 14px);transition:background .45s}
 .stage{display:grid;grid-template-columns:auto minmax(300px,1fr);gap:36px;align-items:stretch}
-.frame{--gutter:27px;--chrome:364px;position:relative;padding:var(--gutter);width:clamp(420px,calc((100dvh - var(--chrome))*1.5 + 54px),790px);align-self:start}
+.frame{--gutter:27px;--chrome:364px;position:relative;padding:var(--gutter);width:clamp(420px,calc((100dvh - var(--chrome))*1.5 + 54px),min(790px,100vw - 396px));align-self:start}
 body[data-view=play] .frame{--chrome:300px}
 .window{position:relative;aspect-ratio:3/2;overflow:hidden;border-radius:20px;background:#0a0e1a;isolation:isolate}
 .window canvas{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -82,7 +85,7 @@ body[data-view=home] .side{padding-block:18px 14px;gap:12px}
 .levels small{font-size:14px;line-height:1.35;opacity:.86}
 .levels [aria-checked=true]{background:color-mix(in srgb,var(--onband) 14%,transparent)}
 .levels button:disabled{opacity:.45}
-.go{min-height:56px;padding:0 24px;border-radius:12px;background:var(--hot);color:var(--onhot);font-weight:800;font-size:19px;font-stretch:110%;text-align:center}
+.go{min-height:56px;padding:8px 24px;line-height:1.2;border-radius:12px;background:var(--hot);color:var(--onhot);font-weight:800;font-size:19px;font-stretch:110%;text-align:center}
 .go:focus-visible,.options button:focus-visible{outline-color:var(--onband)}
 .go:hover{filter:brightness(1.06)}
 .go:active{transform:translateY(1px)}
@@ -177,10 +180,9 @@ dialog .result{padding:20px 22px 24px;display:grid;gap:12px}
   .top{padding-block:14px 12px;gap:6px 10px}
   h1{font-size:clamp(25px,7.4vw,40px)}
   .intro{font-size:16px}
-  body:not([data-view=home]):not([data-view=play]) h1{font-size:21px}
-  h1 button{white-space:normal}
-  body[data-view=home] nav{grid-row:3;grid-column:1/-1}
-  .quiet{padding:0 11px}
+  body:not([data-view=play]) nav{grid-row:3;grid-column:1/-1;flex-wrap:wrap}
+  .quiet{padding-inline:11px}
+  select.quiet{padding-inline-end:32px}
   body[data-view=play] .top{grid-template-columns:minmax(0,1fr) auto}
   body[data-view=play] h1{display:none}
   body[data-view=play] .meters{grid-column:1;justify-content:start;gap:14px;font-size:14px}

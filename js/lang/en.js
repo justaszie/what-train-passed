@@ -1,0 +1,122 @@
+// English. This file is the reference: any text missing from another language falls back to it.
+// Train names, facts and countries are not here, because their English lives in js/trains.js.
+var LANGUAGES = window.LANGUAGES || {};
+
+LANGUAGES.en = {
+  name: "English",            // as shown in the language menu
+  locale: "en-GB",            // decides how numbers are written and lists are sorted
+
+  title: "What just passed?",
+  description: "A train goes by too fast to see properly. Name the model before the picture clears. 100 trains, four levels, a daily game and a spotter's logbook.",
+  intro: "A train goes by too fast to see properly. Name it before the picture clears: the sooner you call it, the more it’s worth.",
+
+  language: "Language",
+  logbook: "Logbook",
+  soundOn: "Sound on",
+  soundOff: "Sound off",
+  leave: "Leave",
+  hiddenPhoto: "A hidden photo of a train",
+  loading: "Next train approaching",
+  notLoading: "The photos aren’t loading. Check your connection.",
+
+  // Home
+  game: "Game",
+  level: "Level",
+  modes: {
+    ten:   { name: "Ten trains",  start: "Start ten trains",    about: "Ten trains, one score. Beat your best." },
+    last:  { name: "Last train",  start: "Start last train",    about: "Three misses and you’re out. The clock gets shorter every time." },
+    daily: { name: "Daily eight", start: "Start today’s eight", about: "The same eight trains for everyone, once a day, at Commuter level.",
+             resume: "Carry on with today’s eight", done: "See today’s result" },
+  },
+  levels: {                   // s is the time in seconds, x the score multiplier
+    easy:   { name: "Day tripper", note: s => `Easy. Famous trains, four choices, ${s} seconds.` },
+    medium: { name: "Commuter",    note: (s, x) => `Medium. Trickier wrong answers, ${s} seconds. Scores ${x}.` },
+    hard:   { name: "Spotter",     note: (s, x) => `Hard. Six lookalikes, ${s} seconds. Scores ${x}.` },
+    expert: { name: "Driver",      note: (s, x) => `Expert. No choices: type the name. Scores ${x}.` },
+  },
+  ranks: ["Platform loiterer", "Flask and sandwiches", "Notebook carrier", "End-of-platform regular",
+          "Lineside photographer", "Shed basher", "Haulage addict", "Walking timetable"],
+  toNextRank: (points, rank) => `${points} points to ${rank}`,
+  topRank: points => `${points} points. There is nothing left to prove.`,
+  spotted: (n, all) => `${n} of ${all} trains spotted`,
+  spottedNote: "Every train you name goes in your logbook.",
+  bestScore: points => `Best score: ${points}`,
+  noBest: "No best score yet",
+  bestFor: (mode, level) => `${mode}, ${level} level.`,
+  dailyNumber: n => `Daily number ${n}`,
+  dailyNote: "A new eight arrives at midnight.",
+  daysRunning: n => `${n} days in a row`,
+
+  // Playing
+  score: "Score",
+  streak: "Streak",
+  worth: "points if you’re right",
+  held: "clock held",
+  disguises: {
+    fog:    { name: "Fog",               tip: "It lifts as the train gets closer." },
+    pixels: { name: "Bad signal",        tip: "The picture sharpens in steps." },
+    speed:  { name: "Full speed",        tip: "It is slowing down." },
+    torch:  { name: "Night",             tip: "Move over the picture to point the lamp.", touch: "Drag over the picture to point the lamp." },
+    flaps:  { name: "Departure board",   tip: "The flaps drop one at a time." },
+    close:  { name: "Nose to the glass", tip: "Step back slowly." },
+  },
+  half: "Halve the choices",
+  showFour: "Show me four",
+  fourShown: "Four choices shown",
+  clueTicket: "Give me a clue",
+  holdTicket: "Hold the clock",
+  clue: (country, year) => `From ${/^(UK|United|Soviet|Netherlands)/.test(country) ? "the " : ""}${country}, first ran in ${year}.`,
+  typeHere: "Name, class number or nickname",
+  typeLabel: "Type the name of the train",
+  progress: (n, all) => `Train ${n} of ${all}`,
+  caught: n => `${n} caught`,
+  threeMisses: "Three misses allowed",
+  missesLeft: n => `${n} misses left`,
+  stuckTitle: "The photos aren’t loading",
+  stuckText: "They come from Wikimedia Commons. Check your connection, or an ad blocker that may be stopping pictures from other sites.",
+  retry: "Try again",
+
+  // After an answer
+  early: "Right, and early",
+  right: "Right",
+  wrong: name => `No, not the ${name}`,
+  late: "Too late, it’s gone",
+  sumPicture: points => `${points} for the picture`,
+  sumStreak: x => `${x} streak`,
+  sumLevel: x => `${x} level`,
+  sumFirst: points => `+${points} first sighting`,
+  ticketBack: "<strong>Five in a row.</strong> You get a used ticket back.",
+  from: "From",
+  firstRan: "First ran",
+  topSpeed: "Top speed",
+  photoBy: "Photo by",
+  onCommons: "on Wikimedia Commons",
+  next: "Next train",
+  seeResult: "See your result",
+  announce: (verdict, name, points) => `${verdict}. It was the ${name}. ${points ? points + " points." : ""}`,
+
+  // Results
+  named: (n, all, run) => `You named ${n} of ${all}${run ? `, with ${run} in a row` : ""}.`,
+  points: points => `${points} points`,
+  fullHouse: points => `Every train named: ${points} bonus points.`,
+  newBest: old => `A new best, up from ${old}.`,
+  yourBest: best => `Your best is ${best}.`,
+  promoted: rank => `Promoted to ${rank}.`,
+  again: "Play again",
+  copy: "Copy result",
+  copied: "Copied",
+  copyBlocked: "Copying is blocked here",
+  playOther: "Play something else",
+  changeGame: "Change game or level",
+  youSaid: name => `You said ${name}`,
+  outOfTime: "Ran out of time",
+  secondHalf: "Named in the second half",
+
+  // Logbook
+  bookStatus: (n, all) => `${n} of ${all} spotted. Pick an underlined train to see it again.`,
+  bookEmpty: "Nothing spotted yet. Name a train in any game and it gets underlined here.",
+  erase: "Erase my progress",
+  eraseSure: "Press again to erase everything",
+  timesSpotted: n => `You have spotted it ${n === 1 ? "once" : n === 2 ? "twice" : n + " times"}.`,
+  close: "Close",
+};

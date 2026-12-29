@@ -32,11 +32,24 @@ Progress is kept in the browser's local storage, so there are no accounts and no
 ## Change things
 
 - `js/game.js`: levels, times, points and ranks are all at the top.
-- `js/trains.js`: the 100 trains. Copy an entry to add one; the comment at the top explains each field.
+- `js/lang/`: all wording, one file per language.
+- `js/trains.js`: the 100 trains, in English. Copy an entry to add one; the comment at the top explains each field.
 - `js/disguises.js`: the six ways a photo is hidden.
 - `css/style.css`: each level's colours are near the top.
 
 Changing the trains, levels or disguises also changes which eight come up in the daily.
+
+## Languages
+
+The game comes in English and French. It starts in the browser's language if it can, and remembers what the player picks from the menu. The daily eight are the same in every language.
+
+To add one, German for example:
+
+1. Copy `js/lang/fr.js` to `js/lang/de.js`. In the copy, change `LANGUAGES.fr` to `LANGUAGES.de`, and set `name` and `locale`.
+2. Translate it. Anything you leave out appears in English, so you can do it in stages.
+3. Add `<script src="js/lang/de.js"></script>` next to the other two in `index.html`.
+
+The menu picks it up by itself. A new train needs its French fact in `js/lang/fr.js`, or it shows the English one.
 
 ## Photos
 

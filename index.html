@@ -16,13 +16,14 @@
 <body data-view="home" data-level="easy">
 
 <header class="top wrap">
-  <h1><button type="button" id="home-link">What just passed?</button></h1>
-  <p class="intro">A train goes by too fast to see properly. Name it before the picture clears: the sooner you call it, the more it’s worth.</p>
+  <h1><button type="button" id="home-link" data-text="title">What just passed?</button></h1>
+  <p class="intro" data-text="intro">A train goes by too fast to see properly. Name it before the picture clears: the sooner you call it, the more it’s worth.</p>
   <div class="meters" id="meters"></div>
   <nav>
-    <button type="button" class="quiet" id="book-link">Logbook <b id="book-count"></b></button>
+    <button type="button" class="quiet" id="book-link"><span data-text="logbook">Logbook</span> <b id="book-count"></b></button>
     <button type="button" class="quiet" id="mute" aria-pressed="false">Sound on</button>
-    <button type="button" class="quiet" id="leave">Leave</button>
+    <select class="quiet" id="language" data-label="language" aria-label="Language"></select>
+    <button type="button" class="quiet" id="leave" data-text="leave">Leave</button>
   </nav>
 </header>
 
@@ -33,8 +34,8 @@
       <div class="frame" id="frame">
         <svg class="track" id="track" aria-hidden="true"></svg>
         <div class="window" id="window">
-          <canvas id="photo" role="img" aria-label="A hidden photo of a train"></canvas>
-          <p class="loading" id="loading">Next train approaching</p>
+          <canvas id="photo" role="img" data-label="hiddenPhoto" aria-label="A hidden photo of a train"></canvas>
+          <p class="loading" id="loading"></p>
         </div>
       </div>
       <div class="side" id="side"></div>
@@ -52,6 +53,9 @@
 <noscript><p class="wrap">This game needs JavaScript.</p></noscript>
 
 <script src="config.js"></script>
+<script src="js/lang/en.js"></script>
+<script src="js/lang/fr.js"></script>
+<script src="js/lang/index.js"></script>
 <script src="js/trains.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/disguises.js"></script>
