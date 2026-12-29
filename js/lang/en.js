@@ -7,7 +7,7 @@ LANGUAGES.en = {
   locale: "en-GB",            // decides how numbers are written and lists are sorted
 
   title: "What just passed?",
-  description: "A train goes by too fast to see properly. Name the model before the picture clears. 100 trains, four levels, a daily game and a spotter's logbook.",
+  description: "A train goes by too fast to see properly. Name the model before the picture clears. More than 350 trains, four levels, a daily game and a spotter's logbook.",
   intro: "A train goes by too fast to see properly. Name it before the picture clears: the sooner you call it, the more it’s worth.",
 
   language: "Language",

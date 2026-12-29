@@ -321,7 +321,7 @@ function answer(id) {
     Sound.right(g.streak);
   } else { g.streak = 0; g.lives--; Sound.wrong(); }
   g.score += entry.points; save.points += entry.points; g.log.push(entry);
-  save.recent = [train.id, ...save.recent.filter(x => x !== train.id)].slice(0, 45);
+  save.recent = [train.id, ...save.recent.filter(x => x !== train.id)].slice(0, 120);
   save.lastPhoto[train.id] = g.now.n;
   if (g.daily) saveDaily(g);                      // saved as you go, so a reload carries on instead of starting over
   store();

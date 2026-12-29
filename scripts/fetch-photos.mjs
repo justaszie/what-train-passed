@@ -3,7 +3,7 @@
 //
 //   node scripts/fetch-photos.mjs
 //
-// Safe to stop and run again: it skips photos it already has. The photos come to about 70 MB.
+// Safe to stop and run again: it skips photos it already has. The photos come to about 250 MB.
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import vm from "node:vm";
 

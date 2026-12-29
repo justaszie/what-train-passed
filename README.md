@@ -33,7 +33,7 @@ Progress is kept in the browser's local storage, so there are no accounts and no
 
 - `js/game.js`: levels, times, points and ranks are all at the top.
 - `js/lang/`: all wording, one file per language.
-- `js/trains.js`: the 100 trains, in English. Copy an entry to add one; the comment at the top explains each field.
+- `js/trains.js`: all 355 trains, in English. Copy an entry to add one; the comment at the top explains each field.
 - `js/disguises.js`: the six ways a photo is hidden.
 - `css/style.css`: each level's colours are near the top.
 
@@ -53,13 +53,13 @@ The menu picks it up by itself. A new train needs its French fact in `js/lang/fr
 
 ## Photos
 
-The 198 photos load straight from Wikimedia Commons. If the site gets busy, host them yourself:
+The 701 photos load straight from Wikimedia Commons. If the site gets busy, host them yourself:
 
 ```
 node scripts/fetch-photos.mjs
 ```
 
-That saves about 70 MB into `photos/` and switches the game over to them.
+That saves about 250 MB into `photos/` and switches the game over to them.
 
 All photos are free to reuse, and most licences require a credit. The game shows it on every reveal, and `CREDITS.md` lists them all. Keep both if you change the design.
 

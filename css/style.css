@@ -161,7 +161,9 @@ body[data-view=home] .side{padding-block:18px 14px;gap:12px}
 /* Logbook, after the pocket books where spotters underline each number they see */
 .sheet h2{margin-block:14px 6px}
 .lists{columns:4 230px;column-gap:36px;margin-block:26px}
-.lists section{break-inside:avoid;margin-bottom:26px}
+.lists section{margin-bottom:26px}
+.lists h3{break-after:avoid}
+.lists li{break-inside:avoid}
 .lists h3{font-size:17px;font-weight:800;font-stretch:108%;display:flex;justify-content:space-between;border-bottom:3px solid var(--ink);padding-bottom:4px;margin-bottom:6px}
 .lists h3 span{font-weight:500;font-stretch:100%}
 .lists li{padding-block:4px;line-height:1.3}
