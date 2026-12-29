@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What just passed?</title>
+<meta name="description" content="A train goes by too fast to see properly. Name the model before the picture clears. 100 trains, four levels, a daily game and a spotter's logbook.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFC91F">
+<meta property="og:title" content="What just passed?">
+<meta property="og:description" content="Name the train before the picture clears.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231B2C86'/%3E%3Cpath d='M0 10h15c7 0 13 5 15 11H0z' fill='%23FFC91F'/%3E%3Cpath d='M16 13c4 0 7 2 9 5h-9z' fill='%231B2C86'/%3E%3Cpath d='M0 24h32' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://thumb.wikimedia.org">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-view="home" data-level="easy">
+
+<header class="top wrap">
+  <h1><button type="button" id="home-link">What just passed?</button></h1>
+  <p class="intro">A train goes by too fast to see properly. Name it before the picture clears: the sooner you call it, the more it’s worth.</p>
+  <div class="meters" id="meters"></div>
+  <nav>
+    <button type="button" class="quiet" id="book-link">Logbook <b id="book-count"></b></button>
+    <button type="button" class="quiet" id="mute" aria-pressed="false">Sound on</button>
+    <button type="button" class="quiet" id="leave">Leave</button>
+  </nav>
+</header>
+
+<!-- The window stays put between the home screen and a game: only the side panel and footer change. -->
+<main id="board">
+  <div class="band">
+    <div class="wrap stage">
+      <div class="frame" id="frame">
+        <svg class="track" id="track" aria-hidden="true"></svg>
+        <div class="window" id="window">
+          <canvas id="photo" role="img" aria-label="A hidden photo of a train"></canvas>
+          <p class="loading" id="loading">Next train approaching</p>
+        </div>
+      </div>
+      <div class="side" id="side"></div>
+    </div>
+  </div>
+  <div class="wrap foot" id="foot"></div>
+</main>
+
+<main id="end" hidden></main>
+<main id="book" hidden></main>
+
+<dialog id="card" aria-label="Train details"></dialog>
+<p class="sr" id="say" role="status" aria-live="polite"></p>
+
+<noscript><p class="wrap">This game needs JavaScript.</p></noscript>
+
+<script src="config.js"></script>
+<script src="js/trains.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/disguises.js"></script>
+<script src="js/track.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
